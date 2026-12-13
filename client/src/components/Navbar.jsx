@@ -15,7 +15,7 @@ const Navbar = ({ onAddStudent }) => {
           <LogoIcon />
         </div>
         <div className="logo-text">
-          STUDENT<span>_</span>DB
+          Studens Data
         </div>
       </div>
       <div className="topbar-actions">
