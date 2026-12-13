@@ -8,6 +8,7 @@ import StudentTable from "../components/StudentTable";
 import StudentModal from "../components/StudentModal";
 import ConfirmDialog from "../components/ConfirmDialog";
 import Toast from "../components/Toast";
+import RecycleBinModal from "../components/RecycleBinModal";
 import { getApiErrorMessage, logApiError } from "../services/studentApi";
 
 const icons = {
@@ -53,19 +54,26 @@ const Dashboard = () => {
     addStudent,
     editStudent,
     removeStudent,
+    deletedStudents,
+    fetchDeletedStudents,
+    restoreDeletedStudent,
   } = useStudents();
 
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [toasts, setToasts] = useState([]);
+  const [binOpen, setBinOpen] = useState(false);
 
-  const showToast = (message, type = "success") => {
+  const showToast = (message, type = "success", options = {}) => {
     const id = Date.now();
-    setToasts((prev) => [...prev, { id, message, type }]);
-    setTimeout(() => {
-      setToasts((prev) => prev.filter((t) => t.id !== id));
-    }, 3500);
+    setToasts((prev) => [...prev, { id, message, type, ...options }]);
+    if (options.duration !== 0) {
+      setTimeout(() => {
+        setToasts((prev) => prev.filter((t) => t.id !== id));
+      }, options.duration || 3500);
+    }
+    return id;
   };
 
   const openAddModal = () => {
@@ -103,14 +111,51 @@ const Dashboard = () => {
   const handleDelete = async () => {
     if (!deleteTarget) return;
     try {
-      await removeStudent(deleteTarget._id);
-      showToast("Student deleted successfully", "success");
+      const deleted = deleteTarget;
+      await removeStudent(deleted._id);
       setDeleteTarget(null);
+      let undoToastId;
+      undoToastId = showToast("Student moved to Recycle Bin", "success", {
+        duration: 0,
+        actionLabel: "Undo",
+        onAction: async () => {
+          try {
+            await restoreDeletedStudent(deleted._id);
+            setToasts((prev) =>
+              prev.filter((toast) => toast.id !== undoToastId),
+            );
+            showToast("Student restored successfully", "success");
+          } catch (err) {
+            logApiError("restore student", err);
+            showToast(getApiErrorMessage(err), "error");
+          }
+        },
+      });
     } catch (err) {
       logApiError("delete student", err);
       const message = getApiErrorMessage(err);
       showToast(message, "error");
       setDeleteTarget(null);
+    }
+  };
+
+  const openRecycleBin = async () => {
+    try {
+      await fetchDeletedStudents();
+      setBinOpen(true);
+    } catch (err) {
+      logApiError("load deleted students", err);
+      showToast(getApiErrorMessage(err), "error");
+    }
+  };
+
+  const handleRestore = async (student) => {
+    try {
+      await restoreDeletedStudent(student._id);
+      showToast("Student restored successfully", "success");
+    } catch (err) {
+      logApiError("restore student", err);
+      showToast(getApiErrorMessage(err), "error");
     }
   };
 
@@ -125,7 +170,7 @@ const Dashboard = () => {
 
   return (
     <>
-      <Navbar onAddStudent={openAddModal} />
+      <Navbar onAddStudent={openAddModal} onOpenBin={openRecycleBin} />
 
       <div className="container">
         <div className="stats-row">
@@ -184,9 +229,30 @@ const Dashboard = () => {
         onConfirm={handleDelete}
       />
 
+      <RecycleBinModal
+        open={binOpen}
+        students={deletedStudents}
+        onClose={() => setBinOpen(false)}
+        onRestore={handleRestore}
+      />
+
       <div className="toast-container">
         {toasts.map((t) => (
-          <Toast key={t.id} message={t.message} type={t.type} />
+          <Toast
+            key={t.id}
+            message={t.message}
+            type={t.type}
+            actionLabel={t.actionLabel}
+            onAction={t.onAction}
+            onDismiss={
+              t.actionLabel
+                ? () =>
+                    setToasts((prev) =>
+                      prev.filter((toast) => toast.id !== t.id),
+                    )
+                : null
+            }
+          />
         ))}
       </div>
     </>

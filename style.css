@@ -408,6 +408,33 @@
     max-width: 300px;
   }
 
+  .toast-action {
+    border: 0;
+    background: transparent;
+    color: var(--accent);
+    font-family: var(--mono);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-left: 8px;
+    text-transform: uppercase;
+  }
+
+  .toast-dismiss {
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 16px;
+    line-height: 1;
+    margin-left: 4px;
+    padding: 2px 4px;
+  }
+
+  .recycle-modal {
+    max-width: 520px;
+  }
+
   @keyframes toastIn {
     from { transform: translateX(20px); opacity: 0; }
     to { transform: translateX(0); opacity: 1; }

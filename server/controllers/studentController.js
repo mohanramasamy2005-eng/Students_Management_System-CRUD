@@ -14,7 +14,7 @@ const getStudents = async (req, res, next) => {
   try {
     const { search, department, sort } = req.query;
 
-    const filter = {};
+    const filter = { deleted_at: null };
     if (department) {
       filter.department = department;
     }
@@ -57,7 +57,7 @@ const getStudent = async (req, res, next) => {
         .json({ success: false, message: "Invalid student ID format" });
     }
 
-    const student = await Student.findById(id);
+    const student = await Student.findOne({ _id: id, deleted_at: null });
     if (!student) {
       return res
         .status(404)
@@ -77,9 +77,10 @@ const getStudent = async (req, res, next) => {
  */
 const createStudent = async (req, res, next) => {
   try {
-    const { name, roll_no, department, year, email, phone, cgpa } = req.body;
+    const { name, roll_no, gender, department, year, email, phone, cgpa } = req.body;
 
     const existing = await Student.findOne({
+      deleted_at: null,
       $or: [
         {
           roll_no: {
@@ -109,6 +110,7 @@ const createStudent = async (req, res, next) => {
 
     const student = await Student.create({
       name,
+      gender,
       roll_no,
       department,
       year,
@@ -138,17 +140,18 @@ const updateStudent = async (req, res, next) => {
         .json({ success: false, message: "Invalid student ID format" });
     }
 
-    const student = await Student.findById(id);
+    const student = await Student.findOne({ _id: id, deleted_at: null });
     if (!student) {
       return res
         .status(404)
         .json({ success: false, message: "Student not found" });
     }
 
-    const { name, roll_no, department, year, email, phone, cgpa } = req.body;
+    const { name, roll_no, gender, department, year, email, phone, cgpa } = req.body;
 
     const dup = await Student.findOne({
       _id: { $ne: id },
+      deleted_at: null,
       $or: [
         {
           roll_no: {
@@ -176,6 +179,7 @@ const updateStudent = async (req, res, next) => {
     }
 
     student.name = name ?? student.name;
+    student.gender = gender ?? student.gender;
     student.roll_no = roll_no ?? student.roll_no;
     student.department = department ?? student.department;
     student.year = year ?? student.year;
@@ -213,11 +217,68 @@ const deleteStudent = async (req, res, next) => {
         .json({ success: false, message: "Student not found" });
     }
 
-    await student.deleteOne();
+    if (student.deleted_at) {
+      return res.status(200).json({
+        success: true,
+        message: "Student is already in the recycle bin",
+        data: student,
+      });
+    }
+
+    student.deleted_at = new Date();
+    await student.save();
 
     res
       .status(200)
-      .json({ success: true, message: "Student deleted successfully" });
+      .json({
+        success: true,
+        message: "Student moved to the recycle bin",
+        data: student,
+      });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const getDeletedStudents = async (req, res, next) => {
+  try {
+    const students = await Student.find({ deleted_at: { $ne: null } }).sort({
+      deleted_at: -1,
+    });
+    res.status(200).json({
+      success: true,
+      count: students.length,
+      data: students,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const restoreStudent = async (req, res, next) => {
+  try {
+    const { id } = req.params;
+    if (!mongoose.Types.ObjectId.isValid(id)) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Invalid student ID format" });
+    }
+
+    const student = await Student.findById(id);
+    if (!student) {
+      return res
+        .status(404)
+        .json({ success: false, message: "Student not found" });
+    }
+    if (!student.deleted_at) {
+      return res
+        .status(400)
+        .json({ success: false, message: "Student is not deleted" });
+    }
+
+    student.deleted_at = null;
+    await student.save();
+    res.status(200).json({ success: true, data: student });
   } catch (error) {
     next(error);
   }
@@ -229,4 +290,6 @@ module.exports = {
   createStudent,
   updateStudent,
   deleteStudent,
+  getDeletedStudents,
+  restoreStudent,
 };

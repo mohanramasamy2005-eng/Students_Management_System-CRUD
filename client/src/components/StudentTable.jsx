@@ -2,7 +2,7 @@ import StudentCard from "./StudentCard";
 
 const LoadingRow = () => (
   <tr>
-    <td colSpan="8">
+    <td colSpan="9">
       <div className="loading">
         <div className="dot"></div>
         <div className="dot"></div>
@@ -14,7 +14,7 @@ const LoadingRow = () => (
 
 const EmptyRow = () => (
   <tr>
-    <td colSpan="8">
+    <td colSpan="9">
       <div className="empty-state">
         <svg
           width="48"
@@ -59,6 +59,7 @@ const StudentTable = ({ students, loading, onEdit, onDelete }) => {
             <th>#</th>
             <th>Student</th>
             <th>Roll No</th>
+            <th>Gender</th>
             <th>Department</th>
             <th>Year</th>
             <th>CGPA</th>

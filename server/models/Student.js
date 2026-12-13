@@ -21,6 +21,12 @@ const studentSchema = new mongoose.Schema(
       minlength: [2, "Name must be at least 2 characters"],
       maxlength: [100, "Name must be at most 100 characters"],
     },
+    gender: {
+      type: String,
+      required: [true, "Gender is required"],
+      enum: ["Male", "Female"],
+      default: "Male",
+    },
     roll_no: {
       type: String,
       required: [true, "Roll number is required"],
@@ -71,6 +77,10 @@ const studentSchema = new mongoose.Schema(
       default: 0,
       min: [0, "CGPA must be between 0 and 10"],
       max: [10, "CGPA must be between 0 and 10"],
+    },
+    deleted_at: {
+      type: Date,
+      default: null,
     },
   },
   {

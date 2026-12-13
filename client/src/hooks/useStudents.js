@@ -4,6 +4,8 @@ import {
   createStudent,
   updateStudent,
   deleteStudent,
+  getDeletedStudents,
+  restoreStudent,
   getApiErrorMessage,
   logApiError,
 } from '../services/studentApi';
@@ -19,6 +21,7 @@ const useStudents = () => {
   const [search, setSearch] = useState('');
   const [department, setDepartment] = useState('');
   const [sort, setSort] = useState('newest');
+  const [deletedStudents, setDeletedStudents] = useState([]);
 
   // Fetch students from the API
   const fetchStudents = useCallback(async () => {
@@ -65,6 +68,18 @@ const useStudents = () => {
     return data;
   };
 
+  const fetchDeletedStudents = async () => {
+    const data = await getDeletedStudents();
+    setDeletedStudents(data.data || []);
+    return data.data || [];
+  };
+
+  const restoreDeletedStudent = async (id) => {
+    const data = await restoreStudent(id);
+    await Promise.all([fetchStudents(), fetchDeletedStudents()]);
+    return data.data;
+  };
+
   return {
     students,
     loading,
@@ -75,10 +90,13 @@ const useStudents = () => {
     setDepartment,
     sort,
     setSort,
+    deletedStudents,
     fetchStudents,
+    fetchDeletedStudents,
     addStudent,
     editStudent,
     removeStudent,
+    restoreDeletedStudent,
   };
 };
 

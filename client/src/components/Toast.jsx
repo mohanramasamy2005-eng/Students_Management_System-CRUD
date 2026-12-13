@@ -1,4 +1,4 @@
-const Toast = ({ message, type }) => {
+const Toast = ({ message, type, actionLabel, onAction, onDismiss }) => {
   const icon =
     type === "success" ? (
       <svg
@@ -28,7 +28,22 @@ const Toast = ({ message, type }) => {
 
   return (
     <div className={`toast ${type}`}>
-      {icon} {message}
+      {icon}
+      <span>{message}</span>
+      {actionLabel && onAction && (
+        <button className="toast-action" onClick={onAction}>
+          {actionLabel}
+        </button>
+      )}
+      {onDismiss && (
+        <button
+          className="toast-dismiss"
+          aria-label="Dismiss notification"
+          onClick={onDismiss}
+        >
+          ×
+        </button>
+      )}
     </div>
   );
 };

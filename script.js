@@ -60,7 +60,7 @@ function loadStudents() {
 
   const tbody = document.getElementById('studentTable');
   if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="8"><div class="empty-state"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>No students found</p></div></td></tr>`;
+    tbody.innerHTML = `<tr><td colspan="9"><div class="empty-state"><svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg><p>No students found</p></div></td></tr>`;
     return;
   }
   tbody.innerHTML = filtered.map((s, i) => `
@@ -76,6 +76,7 @@ function loadStudents() {
         </div>
       </td>
       <td><span class="roll-badge">${s.roll_no}</span></td>
+      <td style="color:var(--muted);font-size:12px;">${s.gender || 'Male'}</td>
       <td><span class="dept-badge ${getDeptClass(s.department)}">${s.department}</span></td>
       <td><span class="year-dot">${s.year}</span></td>
       <td><span class="cgpa-val ${getCgpaClass(s.cgpa)}">${s.cgpa ? parseFloat(s.cgpa).toFixed(1) : '—'}</span></td>
@@ -98,9 +99,9 @@ function loadStudents() {
 function openAddModal() {
   document.getElementById('modalTitle').textContent = 'Add Student';
   document.getElementById('editId').value = '';
-  ['name','roll','year','dept','email','phone','cgpa'].forEach(f => {
+  ['name','roll','gender','year','dept','email','phone','cgpa'].forEach(f => {
     const el = document.getElementById('f_' + f);
-    if (el) el.value = f === 'year' ? '1' : (f === 'dept' ? 'Computer Science' : '');
+    if (el) el.value = f === 'year' ? '1' : (f === 'gender' ? 'Male' : (f === 'dept' ? 'Computer Science' : ''));
   });
   document.getElementById('formOverlay').classList.add('active');
 }
@@ -112,6 +113,7 @@ function openEditModal(id) {
   document.getElementById('editId').value = s.id;
   document.getElementById('f_name').value = s.name;
   document.getElementById('f_roll').value = s.roll_no;
+  document.getElementById('f_gender').value = s.gender || 'Male';
   document.getElementById('f_year').value = s.year;
   document.getElementById('f_dept').value = s.department;
   document.getElementById('f_email').value = s.email;
@@ -123,6 +125,7 @@ function openEditModal(id) {
 function submitForm() {
   const name = document.getElementById('f_name').value.trim();
   const roll = document.getElementById('f_roll').value.trim();
+  const gender = document.getElementById('f_gender').value;
   const dept = document.getElementById('f_dept').value;
   const year = parseInt(document.getElementById('f_year').value);
   const email = document.getElementById('f_email').value.trim();
@@ -144,7 +147,7 @@ function submitForm() {
         showToast('Roll number already exists', 'error');
         return;
       }
-      students[existingIndex] = { ...students[existingIndex], name, roll_no: roll, department: dept, year, email, phone, cgpa };
+      students[existingIndex] = { ...students[existingIndex], name, roll_no: roll, gender, department: dept, year, email, phone, cgpa };
       saveStudents(students);
       showToast('Student updated successfully', 'success');
     }
@@ -154,7 +157,7 @@ function submitForm() {
       return;
     }
     const newId = students.length > 0 ? Math.max(...students.map(x => x.id)) + 1 : 1;
-    students.push({ id: newId, name, roll_no: roll, department: dept, year, email, phone, cgpa, created_at: new Date().toISOString() });
+    students.push({ id: newId, name, roll_no: roll, gender, department: dept, year, email, phone, cgpa, created_at: new Date().toISOString() });
     saveStudents(students);
     showToast('Student added successfully', 'success');
   }
@@ -173,11 +176,15 @@ function openDeleteModal(id, name) {
 function confirmDelete() {
   let students = getStudents();
   const originalLength = students.length;
+  const deletedStudent = students.find(s => s.id === deleteTargetId);
   students = students.filter(s => s.id !== deleteTargetId);
   saveStudents(students);
   closeModal('deleteOverlay');
   if (students.length < originalLength) {
-    showToast('Student deleted successfully', 'success');
+    const bin = JSON.parse(localStorage.getItem('deletedStudents') || '[]');
+    bin.unshift({ ...deletedStudent, deleted_at: new Date().toISOString() });
+    localStorage.setItem('deletedStudents', JSON.stringify(bin));
+    showToast('Student moved to Recycle Bin', 'success', true, deletedStudent);
     loadStudents();
     loadStats();
   } else {
@@ -185,14 +192,48 @@ function confirmDelete() {
   }
 }
 
+function openBin() {
+  const bin = JSON.parse(localStorage.getItem('deletedStudents') || '[]');
+  const list = document.getElementById('binList');
+  list.innerHTML = bin.length
+    ? bin.map(s => `<div style="display:flex;justify-content:space-between;gap:10px;padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;"><div><strong>${s.name}</strong><div style="color:var(--muted);font-size:11px;">${s.roll_no} · ${s.gender || 'Male'} · Deleted ${new Date(s.deleted_at).toLocaleString()}</div></div><button class="btn btn-primary btn-sm" onclick="restoreStudent(${s.id})">Restore</button></div>`).join('')
+    : '<p style="color:var(--muted);text-align:center;padding:24px;">No deleted students.</p>';
+  document.getElementById('binOverlay').classList.add('active');
+}
+
+function restoreStudent(id) {
+  const bin = JSON.parse(localStorage.getItem('deletedStudents') || '[]');
+  const index = bin.findIndex(s => s.id === id);
+  if (index === -1) return;
+  const student = bin[index];
+  delete student.deleted_at;
+  const students = getStudents();
+  students.push(student);
+  saveStudents(students);
+  bin.splice(index, 1);
+  localStorage.setItem('deletedStudents', JSON.stringify(bin));
+  openBin();
+  loadStudents();
+  loadStats();
+  showToast('Student restored successfully', 'success');
+}
+
 function closeModal(id) { document.getElementById(id).classList.remove('active'); }
 function closeOnBackdrop(e, id) { if (e.target === document.getElementById(id)) closeModal(id); }
 
-function showToast(msg, type='success') {
+function showToast(msg, type='success', undo=false, deletedStudent=null) {
   const el = document.createElement('div');
   el.className = `toast ${type}`;
-  el.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">${type === 'success' ? '<polyline points="20 6 9 17 4 12"/>' : '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'}</svg> ${msg}`;
+  el.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">${type === 'success' ? '<polyline points="20 6 9 17 4 12"/>' : '<circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>'}</svg> ${msg}${undo ? '<button class="toast-action" id="undoButton">Undo</button><button class="toast-dismiss" id="dismissUndo" aria-label="Dismiss notification">×</button>' : ''}`;
   document.getElementById('toastContainer').appendChild(el);
+  if (undo && deletedStudent) {
+    el.querySelector('#undoButton').onclick = () => {
+      restoreStudent(deletedStudent.id);
+      el.remove();
+    };
+    el.querySelector('#dismissUndo').onclick = () => el.remove();
+    return;
+  }
   setTimeout(() => el.remove(), 3500);
 }
 

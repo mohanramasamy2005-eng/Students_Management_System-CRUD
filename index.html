@@ -18,6 +18,7 @@
     <div class="logo-text">Studens Data</div>
   </div>
   <div class="topbar-actions">
+    <button class="btn btn-ghost" onclick="openBin()">Recycle Bin</button>
     <button class="btn btn-primary" onclick="openAddModal()">
       <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
       Add Student
@@ -79,6 +80,7 @@
           <th>#</th>
           <th>Student</th>
           <th>Roll No</th>
+          <th>Gender</th>
           <th>Department</th>
           <th>Year</th>
           <th>CGPA</th>
@@ -111,6 +113,13 @@
       <div class="form-group">
         <label class="form-label">Roll Number *</label>
         <input type="text" class="form-input" id="f_roll" placeholder="e.g. 21CS001">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Gender *</label>
+        <select class="form-input" id="f_gender">
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+        </select>
       </div>
       <div class="form-group">
         <label class="form-label">Year *</label>
@@ -153,11 +162,21 @@
 </div>
 
 <!-- CONFIRM DELETE MODAL -->
+<div class="overlay" id="binOverlay" onclick="closeOnBackdrop(event, 'binOverlay')">
+  <div class="modal recycle-modal" onclick="event.stopPropagation()">
+    <div class="modal-title">
+      <span>Recycle Bin</span>
+      <button class="modal-close" onclick="closeModal('binOverlay')">×</button>
+    </div>
+    <div id="binList"></div>
+  </div>
+</div>
+
 <div class="overlay" id="deleteOverlay" onclick="closeOnBackdrop(event, 'deleteOverlay')">
   <div class="modal confirm-modal">
     <div class="icon">🗑️</div>
     <h3>Delete Student?</h3>
-    <p>This will permanently remove <strong id="deleteNameLabel"></strong> from the database. This action cannot be undone.</p>
+    <p>Move <strong id="deleteNameLabel"></strong> to the Recycle Bin? You can restore it later or undo within two minutes.</p>
     <div style="display:flex; gap:10px; justify-content:center;">
       <button class="btn btn-ghost" onclick="closeModal('deleteOverlay')">Cancel</button>
       <button class="btn btn-danger" onclick="confirmDelete()">Delete</button>

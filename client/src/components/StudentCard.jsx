@@ -44,6 +44,9 @@ const StudentCard = ({ student, index, onEdit, onDelete }) => {
       <td>
         <span className="roll-badge">{student.roll_no}</span>
       </td>
+      <td style={{ color: "var(--muted)", fontSize: "12px" }}>
+        {student.gender || "Male"}
+      </td>
       <td>
         <span className={`dept-badge ${getDeptClass(student.department)}`}>
           {student.department}

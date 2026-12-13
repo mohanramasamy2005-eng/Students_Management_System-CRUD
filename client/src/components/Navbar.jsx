@@ -7,7 +7,7 @@ const LogoIcon = () => (
   </svg>
 );
 
-const Navbar = ({ onAddStudent }) => {
+const Navbar = ({ onAddStudent, onOpenBin }) => {
   return (
     <div className="topbar">
       <div className="logo">
@@ -19,6 +19,9 @@ const Navbar = ({ onAddStudent }) => {
         </div>
       </div>
       <div className="topbar-actions">
+        <button className="btn btn-ghost" onClick={onOpenBin}>
+          Recycle Bin
+        </button>
         <button className="btn btn-primary" onClick={onAddStudent}>
           <svg
             width="14"

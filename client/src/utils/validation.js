@@ -87,6 +87,10 @@ export const validateStudent = (
     errors.name = "Name must be at least 2 characters";
   }
 
+  if (!["Male", "Female"].includes(values.gender)) {
+    errors.gender = "Gender is required";
+  }
+
   // roll_no
   if (!values.roll_no || !values.roll_no.trim()) {
     errors.roll_no = "Roll number is required";

@@ -98,6 +98,7 @@ const migrate = async () => {
       const payload = {
         legacyId: row.id,
         name: String(row.name || "").trim(),
+        gender: ["Male", "Female"].includes(row.gender) ? row.gender : "Male",
         roll_no: String(row.roll_no || "")
           .trim()
           .toUpperCase(),

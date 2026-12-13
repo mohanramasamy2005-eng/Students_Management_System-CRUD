@@ -3,6 +3,7 @@ import { DEPARTMENTS, YEARS, validateStudent } from "../utils/validation";
 
 const EMPTY_FORM = {
   name: "",
+  gender: "Male",
   roll_no: "",
   department: "Computer Science",
   year: "1",
@@ -21,6 +22,7 @@ const StudentForm = ({
     if (initialData) {
       return {
         name: initialData.name || "",
+        gender: initialData.gender || "Male",
         roll_no: initialData.roll_no || "",
         department: initialData.department || "Computer Science",
         year: String(initialData.year || 1),
@@ -60,6 +62,7 @@ const StudentForm = ({
 
     const payload = {
       name: form.name.trim(),
+      gender: form.gender,
       roll_no: form.roll_no.trim().toUpperCase(),
       department: form.department,
       year: Number(form.year),
@@ -100,6 +103,20 @@ const StudentForm = ({
           {errors.roll_no && (
             <span className="field-error">{errors.roll_no}</span>
           )}
+        </div>
+
+        <div className="form-group">
+          <label className="form-label">Gender *</label>
+          <select
+            className="form-input"
+            name="gender"
+            value={form.gender}
+            onChange={handleChange}
+          >
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+          </select>
+          {errors.gender && <span className="field-error">{errors.gender}</span>}
         </div>
 
         <div className="form-group">

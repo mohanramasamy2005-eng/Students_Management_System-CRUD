@@ -41,6 +41,16 @@ export const deleteStudent = async (id) => {
   return data;
 };
 
+export const getDeletedStudents = async () => {
+  const { data } = await api.get('/students/deleted');
+  return data;
+};
+
+export const restoreStudent = async (id) => {
+  const { data } = await api.put(`/students/${id}/restore`);
+  return data;
+};
+
 export const getApiErrorMessage = (error) => {
   if (error.response) {
     const message =

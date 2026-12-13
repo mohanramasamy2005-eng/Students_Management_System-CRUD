@@ -10,9 +10,8 @@ const ConfirmDialog = ({ open, student, onCancel, onConfirm }) => {
         <div className="icon">🗑️</div>
         <h3>Delete Student?</h3>
         <p>
-          This will permanently remove{' '}
-          <strong>{student ? student.name : ''}</strong> from the database. This
-          action cannot be undone.
+          Move <strong>{student ? student.name : ''}</strong> to the recycle bin?
+          You can restore it later or undo within two minutes.
         </p>
         <div className="confirm-actions">
           <button className="btn btn-ghost" onClick={onCancel}>
