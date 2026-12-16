@@ -64,6 +64,7 @@ const Dashboard = () => {
   const [deleteTarget, setDeleteTarget] = useState(null);
   const [toasts, setToasts] = useState([]);
   const [binOpen, setBinOpen] = useState(false);
+  const [activeSection, setActiveSection] = useState("dashboard");
 
   const showToast = (message, type = "success", options = {}) => {
     const id = Date.now();
@@ -89,6 +90,11 @@ const Dashboard = () => {
   const closeModal = () => {
     setModalOpen(false);
     setEditing(null);
+  };
+
+  const navigateTo = (section) => {
+    setActiveSection(section);
+    document.getElementById(section)?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleSubmit = async (payload) => {
@@ -140,6 +146,7 @@ const Dashboard = () => {
   };
 
   const openRecycleBin = async () => {
+    setActiveSection("recycle");
     try {
       await fetchDeletedStudents();
       setBinOpen(true);
@@ -170,10 +177,16 @@ const Dashboard = () => {
 
   return (
     <>
-      <Navbar onAddStudent={openAddModal} onOpenBin={openRecycleBin} />
+      <Navbar
+        onAddStudent={openAddModal}
+        onOpenBin={openRecycleBin}
+        activeSection={activeSection}
+        onNavigate={navigateTo}
+      />
 
-      <div className="container">
-        <div className="stats-row">
+      <main className="main-content">
+        <div className="container">
+        <div className="stats-row" id="dashboard">
           <StatsCard
             label="Total Students"
             value={loading ? "—" : totalStudents}
@@ -196,6 +209,7 @@ const Dashboard = () => {
 
         {error && <div className="error-banner">{error}</div>}
 
+        <section id="students" className="students-section">
         <div className="toolbar">
           <SearchBar value={search} onChange={setSearch} />
           <FilterBar
@@ -212,7 +226,9 @@ const Dashboard = () => {
           onEdit={openEditModal}
           onDelete={setDeleteTarget}
         />
+        </section>
       </div>
+      </main>
 
       <StudentModal
         open={modalOpen}

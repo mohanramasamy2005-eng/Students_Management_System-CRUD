@@ -193,6 +193,8 @@ function confirmDelete() {
 }
 
 function openBin() {
+  document.querySelectorAll('.side-nav-link').forEach(link => link.classList.remove('active'));
+  document.querySelector('.side-nav-link[onclick="openBin()"]').classList.add('active');
   const bin = JSON.parse(localStorage.getItem('deletedStudents') || '[]');
   const list = document.getElementById('binList');
   list.innerHTML = bin.length
@@ -200,6 +202,13 @@ function openBin() {
     : '<p style="color:var(--muted);text-align:center;padding:24px;">No deleted students.</p>';
   document.getElementById('binOverlay').classList.add('active');
 }
+
+document.querySelectorAll('.side-nav-link[href^="#"]').forEach(link => {
+  link.addEventListener('click', () => {
+    document.querySelectorAll('.side-nav-link').forEach(item => item.classList.remove('active'));
+    link.classList.add('active');
+  });
+});
 
 function restoreStudent(id) {
   const bin = JSON.parse(localStorage.getItem('deletedStudents') || '[]');
