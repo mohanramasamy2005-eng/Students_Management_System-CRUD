@@ -195,6 +195,10 @@ function confirmDelete() {
 function openBin() {
   document.querySelectorAll('.side-nav-link').forEach(link => link.classList.remove('active'));
   document.querySelector('.side-nav-link[onclick="openBin()"]').classList.add('active');
+  if (window.matchMedia('(max-width: 640px)').matches) {
+    document.getElementById('sideNav').classList.add('collapsed');
+    document.getElementById('mainContent').classList.add('nav-collapsed');
+  }
   const bin = JSON.parse(localStorage.getItem('deletedStudents') || '[]');
   const list = document.getElementById('binList');
   list.innerHTML = bin.length
@@ -207,8 +211,19 @@ document.querySelectorAll('.side-nav-link[href^="#"]').forEach(link => {
   link.addEventListener('click', () => {
     document.querySelectorAll('.side-nav-link').forEach(item => item.classList.remove('active'));
     link.classList.add('active');
+    if (window.matchMedia('(max-width: 640px)').matches) {
+      document.getElementById('sideNav').classList.add('collapsed');
+      document.getElementById('mainContent').classList.add('nav-collapsed');
+    }
   });
 });
+
+function toggleNav() {
+  const sidebar = document.getElementById('sideNav');
+  const main = document.getElementById('mainContent');
+  sidebar.classList.toggle('collapsed');
+  main.classList.toggle('nav-collapsed');
+}
 
 function restoreStudent(id) {
   const bin = JSON.parse(localStorage.getItem('deletedStudents') || '[]');
@@ -244,6 +259,11 @@ function showToast(msg, type='success', undo=false, deletedStudent=null) {
     return;
   }
   setTimeout(() => el.remove(), 3500);
+}
+
+if (window.matchMedia('(max-width: 640px)').matches) {
+  document.getElementById('sideNav').classList.add('collapsed');
+  document.getElementById('mainContent').classList.add('nav-collapsed');
 }
 
 loadStats();

@@ -27,45 +27,68 @@ const BinIcon = () => (
   </svg>
 );
 
-const Navbar = ({ onAddStudent, onOpenBin, activeSection, onNavigate }) => (
-  <aside className="side-nav">
-    <div className="logo">
-      <div className="logo-icon">
-        <StudentIcon />
+const Navbar = ({
+  onAddStudent,
+  onOpenBin,
+  activeSection,
+  onNavigate,
+  collapsed,
+  onToggle,
+}) => (
+  <>
+    <header className="app-header">
+      <button
+        className="nav-toggle"
+        onClick={onToggle}
+        aria-label={collapsed ? "Expand navigation" : "Collapse navigation"}
+        aria-expanded={!collapsed}
+      >
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+          <path d="M4 6h16M4 12h16M4 18h16" />
+        </svg>
+      </button>
+      <div className="logo">
+        <div className="logo-icon">
+          <StudentIcon />
+        </div>
+        <div className="logo-text">Studens Data</div>
       </div>
-      <div className="logo-text">Studens Data</div>
-    </div>
+      <button className="btn btn-primary header-add" onClick={onAddStudent}>
+        <span aria-hidden="true">+</span>
+        Add Student
+      </button>
+    </header>
 
-    <div className="side-nav-label">MENU</div>
-    <nav className="side-nav-links" aria-label="Main navigation">
-      <button
-        className={`side-nav-link ${activeSection === "dashboard" ? "active" : ""}`}
-        onClick={() => onNavigate("dashboard")}
-      >
-        <DashboardIcon />
-        Dashboard
-      </button>
-      <button
-        className={`side-nav-link ${activeSection === "students" ? "active" : ""}`}
-        onClick={() => onNavigate("students")}
-      >
-        <StudentsIcon />
-        Student Data
-      </button>
-      <button
-        className={`side-nav-link ${activeSection === "recycle" ? "active" : ""}`}
-        onClick={onOpenBin}
-      >
-        <BinIcon />
-        Recycle Bin
-      </button>
-    </nav>
-
-    <button className="btn btn-primary side-nav-add" onClick={onAddStudent}>
-      <span aria-hidden="true">+</span>
-      Add Student
-    </button>
-  </aside>
+    <aside className={`side-nav ${collapsed ? "collapsed" : ""}`}>
+      <div className="side-nav-label">MENU</div>
+      <nav className="side-nav-links" aria-label="Main navigation">
+        <button
+          title="Dashboard"
+          className={`side-nav-link ${activeSection === "dashboard" ? "active" : ""}`}
+          onClick={() => onNavigate("dashboard")}
+        >
+          <DashboardIcon />
+          <span>Dashboard</span>
+        </button>
+        <button
+          title="Student Data"
+          className={`side-nav-link ${activeSection === "students" ? "active" : ""}`}
+          onClick={() => onNavigate("students")}
+        >
+          <StudentsIcon />
+          <span>Student Data</span>
+        </button>
+        <button
+          title="Recycle Bin"
+          className={`side-nav-link ${activeSection === "recycle" ? "active" : ""}`}
+          onClick={onOpenBin}
+        >
+          <BinIcon />
+          <span>Recycle Bin</span>
+        </button>
+      </nav>
+    </aside>
+  </>
 );
 
 export default Navbar;

@@ -65,6 +65,9 @@ const Dashboard = () => {
   const [toasts, setToasts] = useState([]);
   const [binOpen, setBinOpen] = useState(false);
   const [activeSection, setActiveSection] = useState("dashboard");
+  const [navCollapsed, setNavCollapsed] = useState(
+    () => window.matchMedia("(max-width: 640px)").matches,
+  );
 
   const showToast = (message, type = "success", options = {}) => {
     const id = Date.now();
@@ -95,6 +98,9 @@ const Dashboard = () => {
   const navigateTo = (section) => {
     setActiveSection(section);
     document.getElementById(section)?.scrollIntoView({ behavior: "smooth" });
+    if (window.matchMedia("(max-width: 640px)").matches) {
+      setNavCollapsed(true);
+    }
   };
 
   const handleSubmit = async (payload) => {
@@ -147,6 +153,9 @@ const Dashboard = () => {
 
   const openRecycleBin = async () => {
     setActiveSection("recycle");
+    if (window.matchMedia("(max-width: 640px)").matches) {
+      setNavCollapsed(true);
+    }
     try {
       await fetchDeletedStudents();
       setBinOpen(true);
@@ -182,9 +191,11 @@ const Dashboard = () => {
         onOpenBin={openRecycleBin}
         activeSection={activeSection}
         onNavigate={navigateTo}
+        collapsed={navCollapsed}
+        onToggle={() => setNavCollapsed((collapsed) => !collapsed)}
       />
 
-      <main className="main-content">
+      <main className={`main-content ${navCollapsed ? "nav-collapsed" : ""}`}>
         <div className="container">
         <div className="stats-row" id="dashboard">
           <StatsCard
