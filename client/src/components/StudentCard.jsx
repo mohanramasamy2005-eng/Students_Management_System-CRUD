@@ -19,7 +19,7 @@ const StudentCard = ({ student, index, onEdit, onDelete }) => {
               width: "32px",
               height: "32px",
               borderRadius: "50%",
-              background: "rgba(200,241,53,0.15)",
+              background: "rgba(50,105,200,0.12)",
               display: "flex",
               alignItems: "center",
               justifyContent: "center",

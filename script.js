@@ -68,7 +68,7 @@ function loadStudents() {
       <td style="color:var(--muted);font-family:var(--mono);font-size:12px;">${String(i+1).padStart(2,'0')}</td>
       <td>
         <div style="display:flex;align-items:center;gap:10px;">
-          <div style="width:32px;height:32px;border-radius:50%;background:rgba(200,241,53,0.15);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--accent);flex-shrink:0;">${initials(s.name)}</div>
+          <div style="width:32px;height:32px;border-radius:50%;background:rgba(50,105,200,0.12);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:var(--accent);flex-shrink:0;">${initials(s.name)}</div>
           <div>
             <div style="font-weight:500;font-size:13px;">${s.name}</div>
             <div style="font-size:11px;color:var(--muted);">${s.email}</div>
